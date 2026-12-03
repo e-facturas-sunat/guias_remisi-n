@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Documento</title>
+  <style>
+    body { margin: 0; background: #1f1f1f; color: #e8e8e8; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    header { padding: 12px 16px; font-size: 15px; }
+    header small { display: block; color: #a8a8a8; margin-top: 2px; }
+    a { display: block; }
+    img { display: block; width: 100%; height: auto; background: #fff; }
+    .missing { padding: 48px 16px; text-align: center; color: #a8a8a8; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <span id="title">Documento</span>
+    <small>Toca la imagen para verla en tamaño completo y hacer zoom.</small>
+  </header>
+  <a id="link"><img id="doc" alt=""></a>
+  <p class="missing" id="missing" hidden>No se encontró el documento.</p>
+  <script>
+    // Each link is index.html?d=NAME and shows NAME.png (or NAME.jpg) from this same folder.
+    const name = (new URLSearchParams(location.search).get('d') || '').toLowerCase();
+    const img = document.getElementById('doc');
+    const link = document.getElementById('link');
+
+    function notFound() {
+      document.title = 'Documento';
+      document.getElementById('title').textContent = 'Documento';
+      link.hidden = true;
+      document.querySelector('header small').hidden = true;
+      document.getElementById('missing').hidden = false;
+    }
+
+    if (!/^[a-z0-9_-]{1,60}$/.test(name)) {
+      notFound();
+    } else {
+      const title = name.replace(/[-_]+/g, ' ').replace(/^./, c => c.toUpperCase());
+      document.title = title;
+      document.getElementById('title').textContent = title;
+      img.alt = title;
+      const candidates = [name + '.png', name + '.jpg'];
+      img.onload = () => { link.href = img.src; };
+      img.onerror = () => { candidates.length ? img.src = candidates.shift() : notFound(); };
+      img.src = candidates.shift();
+    }
+  </script>
+</body>
+</html>
